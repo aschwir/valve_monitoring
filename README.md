@@ -7,8 +7,9 @@ This project uses the **Condition Monitoring of Hydraulic Systems** dataset from
 * **License:** Creative Commons Attribution 4.0 International (CC BY 4.0)
 
 **Notes for preprocessing data**
-* *CSV file used for model training is located in `process_train_data/processed_data.csv`*
-* *Training data consists of the mean, median, and standard deviation of each valve per cycle.*
+* *Raw data (sensor reading files) are located in `raw_model_data/`
+* *CSV file used for model training (mean, median and standard deviation) is located in `processed_training_data/processed_data.csv`*
+* *Training data consists of the mean, median, and standard deviation of each sensor per cycle.*
 
 ### Target Valve Condition Labels (`profile.txt`)
 * **`100`:** Optimal switching behavior

@@ -17,14 +17,14 @@ def model_training():
     x = data.drop(columns=['Target Values'])
     y = data['Target Values']
 
-    #split training and testing data stratify ensures there are the same % of each group
+    # split training and testing data stratify ensures there are the same % of each group
     # random state ensures the results of training remain the same for testing and evaluation purposes
     x_train, x_test, y_train, y_test = train_test_split(x,y,test_size=0.2,random_state=40,stratify=y)
 
     # train, test, and predict using Random Forest Classifier
     rfc = RandomForestClassifier(random_state=40, class_weight="balanced")
     rfc.fit(x_train,y_train)
-    joblib.dump(rfc, "valve_condition_model.joblib")
+
     y_predictions = rfc.predict(x_test)
 
     # cross validation
@@ -38,6 +38,10 @@ def model_training():
     print("  Accuracy:   ", round(accuracy_score(y_test, y_predictions), 3))
     print("  Macro F1:   ", round(f1_score(y_test, y_predictions, average="macro"), 3))
     print("  Weighted F1:", round(f1_score(y_test, y_predictions, average="weighted"), 3))
+
+    model_file_path = Path(__file__).parent / "valve_condition_model.joblib"
+    joblib.dump(rfc, model_file_path)
+
 
     # scores after cross validation
     # print("Cross-Validation Scores")
