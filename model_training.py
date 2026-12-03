@@ -27,12 +27,6 @@ def model_training():
 
     y_predictions = rfc.predict(x_test)
 
-    # cross validation
-    # compare results against baseline
-    # this was used to compare the baseline results with the cross validation results
-    # k_fold = StratifiedKFold(n_splits=10, shuffle=True ,random_state=40)
-    # cv = cross_validate(rfc,x_train,y_train,cv=k_fold, scoring=["accuracy", "f1_macro", "f1_weighted"])
-
     # scores from Random Forest Classifier
     print("Baseline Scores")
     print("  Accuracy:   ", round(accuracy_score(y_test, y_predictions), 3))
@@ -42,9 +36,3 @@ def model_training():
     model_file_path = Path(__file__).parent / "valve_condition_model.joblib"
     joblib.dump(rfc, model_file_path)
 
-
-    # scores after cross validation
-    # print("Cross-Validation Scores")
-    # print("  Accuracy:   ", round(cv["test_accuracy"].mean(), 3))
-    # print("  Macro F1:   ", round(cv["test_f1_macro"].mean(), 3))
-    # print("  Weighted F1:", round(cv["test_f1_weighted"].mean(), 3))

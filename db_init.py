@@ -1,5 +1,4 @@
 import os
-
 import psycopg
 from psycopg import sql
 from dotenv import load_dotenv
