@@ -7,7 +7,7 @@ This project uses the **Condition Monitoring of Hydraulic Systems** dataset from
 * **License:** Creative Commons Attribution 4.0 International (CC BY 4.0)
 
 **Notes for preprocessing data**
-* *Raw data (sensor reading files) are located in `raw_model_data/`
+* Raw data (sensor reading files) are located in `raw_model_data/`
 * *CSV file used for model training (mean, median and standard deviation) is located in `processed_training_data/processed_data.csv`*
 * *Training data consists of the mean, median, and standard deviation of each sensor per cycle.*
 
@@ -40,3 +40,20 @@ baseline and indicates the result is stable across different data splits.
 | Accuracy    | 0.986               | 0.980                      |
 | Macro F1    | 0.983               | 0.974                      |
 | Weighted F1 | 0.987               | 0.980                      |
+
+## Live Sensor Data Simulation (`simulated_valve_readings.py`)
+
+To simulate live telemetry from the hydraulic test rig without overfitting to static historical cycles, `simulated_valve_readings.py` generates realistic, randomized sensor payloads:
+
+* **Synchronized Cycle Selection:** Selects a single random cycle index (`0–2204`) per run across all 17 hydraulic sensors (excluding `profile.txt`) so cross-sensor physical states remain consistent.
+* **Proportional Gaussian Noise:** Calculates each sensor's baseline standard deviation and injects zero-centered Gaussian jitter (`loc=0.0`, `scale=0.05 * std`) across every time step in the cycle.
+* **JSONB-Ready Output:** Formats the noisy readings into a dictionary keyed by lowercase sensor name (`ps1`, `ts1`, `vs1`, etc.) with standard Python `float` lists ready for PostgreSQL `JSONB` insertion.
+
+## Project Structure
+
+* `main.py` — Application entry point and orchestration.
+* `process_data.py` — Cleans raw sensor files and extracts cycle summary features (`mean`, `median`, `std`) for model training.
+* `model_training.py` — Trains and serializes the Random Forest classifier (`valve_condition_model.joblib`).
+* `db_init.py` — Initializes PostgreSQL tables and schema.
+* `db_writer.py` — Handles database connections and writes sensor payloads.
+* `simulated_valve_readings.py` — Generates synthetic 60-second sensor cycles with scaled Gaussian noise.
