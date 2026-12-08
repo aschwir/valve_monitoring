@@ -57,3 +57,12 @@ To simulate live telemetry from the hydraulic test rig without overfitting to st
 * `db_init.py` — Initializes PostgreSQL tables and schema.
 * `db_writer.py` — Handles database connections and writes sensor payloads.
 * `simulated_valve_readings.py` — Generates synthetic 60-second sensor cycles with scaled Gaussian noise.
+
+### How Synthetic Readings Are Generated
+Rather than replaying static historical rows verbatim, each simulated cycle introduces realistic sensor jitter while preserving physical operating ranges:
+
+1. **Baseline Cycle Sampling:** A base operating cycle is selected from the raw sensor `.txt` files (`raw_model_data/`).
+2. **Sensor-Specific Standard Deviation:** For each of the 17 sensors, the standard deviation ($\sigma$) is calculated across its historical readings to capture that sensor's natural signal variance.
+3. **Scaled Gaussian Noise Injection:** Zero-mean Gaussian noise scaled to **5% of each sensor's standard deviation** ($\mathcal{N}(0, 0.05\sigma)$) is added across every sample in the cycle:
+   $$\text{Simulated Signal} = \text{Baseline Cycle} + \mathcal{N}(0, 0.05 \cdot \sigma_{\text{sensor}})$$
+4. **Structured Output:** Each sensor's noisy time-series array is converted into a standard Python list and mapped by lowercase sensor name (e.g., `"ps1"`, `"ce"`, `"vs1"`) inside a dictionary representing one complete cycle.
