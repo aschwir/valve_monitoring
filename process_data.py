@@ -2,8 +2,9 @@ import pandas as pd
 from pathlib import Path
 
 def process_data():
-    # headers for the processed dataframe
-    # this is hard coded because it will only be used to train the model
+    """Aggregate raw sensor cycles into processed_data.csv for offline model training only."""
+
+    # Fixed feature column order matching the alphabetical sensor sort (17 sensors x 3 stats + target)
     df_headers = ['ce_mean', 'ce_median', 'ce_std', 'cp_mean', 'cp_median', 'cp_std',
                'eps1_mean', 'eps1_median', 'eps1_std', 'fs1_mean', 'fs1_median', 'fs1_std',
                'fs2_mean', 'fs2_median', 'fs2_std', 'ps1_mean', 'ps1_median', 'ps1_std',
@@ -14,33 +15,30 @@ def process_data():
                'ts3_mean', 'ts3_median', 'ts3_std', 'ts4_mean', 'ts4_median', 'ts4_std',
                'vs1_mean', 'vs1_median', 'vs1_std',"Target Values"]
 
-    # list all the files in raw_model_data for calculating mean median and standard deviation
+    # Sort case-insensitively so sensor columns align identically with df_headers across OSes
     base_dir = Path(__file__).parent/"raw_model_data"
-    data_file_list = sorted(base_dir.glob("*.txt"))
+    data_file_list = sorted(base_dir.glob("*.txt"),key = lambda t: t.name.lower())
 
-    # instantiate the dataframes needed
     processed_dataframe = pd.DataFrame()
     target_values_df = pd.DataFrame()
 
-    # loop over the files in raw_model_data, read each file and concat to processed_dataframe
-    # profile.txt hold the targets values, the second column of profile.txt is stored in target_values_df
+
     if not data_file_list:
         raise FileNotFoundError(f"No .txt sensor files found in {base_dir}")
 
+    # Aggregate each sensor cycle into mean, median, and std; extract valve condition from profile.txt (col 1)
     for f in data_file_list:
-
-        if f.name != "profile.txt":
+        if f.name.lower() != "profile.txt":
            temp_df = pd.read_csv(f, sep='\t',header=None)
            processed_dataframe= pd.concat([processed_dataframe,temp_df.mean(axis=1),temp_df.median(axis=1),temp_df.std(axis=1)],axis=1,ignore_index=True)
-        elif f.name == "profile.txt":
+        elif f.name.lower() == "profile.txt":
             target_values = pd.read_csv(f, sep='\t',header=None)
             target_values_df = target_values[1]
+        else:
+            continue
 
-    # processed_dataframe and target_values_df are combined into one master dataframe for the model to use
-    # column headers are added for readability
+    # Combine features with target labels and save the training dataset
     processed_dataframe = pd.concat([processed_dataframe,target_values_df],axis=1)
     processed_dataframe.columns = df_headers
-
-    # save the data for the model to use
     processed_dataframe.to_csv(base_dir.parent/"processed_data.csv",index=False)
 

@@ -6,11 +6,12 @@ from psycopg.types.json import Jsonb
 
 load_dotenv()
 
-readings = [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,15]
-jsonb_readings = [Jsonb(v)for v in readings]
 
 def readings_to_db(reading_dict,table_name):
+    """Insert a single cycle of sensor readings into the specified PostgreSQL JSONB table."""
     try:
+        if not reading_dict: raise ValueError("reading_dict must not be empty")
+
         database_url = os.environ["DATABASE_URL"]
         with psycopg.connect(database_url) as conn:
             with conn.cursor() as cur:
@@ -24,3 +25,4 @@ def readings_to_db(reading_dict,table_name):
                 cur.execute(query, values)
     except Exception as e:
         print(f"Error inserting data: {e}")
+        raise
