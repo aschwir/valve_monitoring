@@ -60,7 +60,19 @@ while True:
         # Align DataFrame columns to training feature names to prevent order mismatch
         features_df = pd.DataFrame(data_for_model,columns=model.feature_names_in_)
         prediction = model.predict(features_df)
-        print(prediction)
+        classification = int(prediction[0])
+
+        match  classification:
+            case 100:
+                print(f"Valve operating at peak efficiency: Condition classification {classification}")
+            case 90:
+                print(f"Valve operating at an acceptable production level: Condition classification {classification}")
+            case 80:
+                print(f"Valve degradation identified: Condition classification {classification}")
+            case 73:
+                print(f"Valve failing! Alert maintenance department: Condition classification {classification}")
+            case _:
+                print(f"Valve condition unknown")
 
         # Poll every 60 seconds to match the cycle ingestion rate
         time.sleep(60)

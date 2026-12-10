@@ -15,6 +15,7 @@ def create_table(table_name):
     try:
         # database url to connect
         database_url = os.environ['DATABASE_URL']
+
         if not table_name or not table_name.strip():
             raise ValueError("No valid table name provided")
 
@@ -47,7 +48,7 @@ def create_table(table_name):
                    """).format(sql.Identifier(table_name))
 
                  cur.execute(query)
-                 print(f"Table created successfully: {table_name}")
+                 print(f"Table ready: {table_name}")
     except Exception as e:
         print(f"Database setup error: {e}")
         raise
